@@ -1,0 +1,23 @@
+# Core ML & Data (Python 3.11+ compatible and pandas<3 for Evidently compatibility)
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.8.0
+
+# Experiment Tracking & Model Registry
+mlflow==3.19.0
+
+# Workflow Orchestration
+prefect==3.10.0
+
+# Data Drift Monitoring
+evidently==0.7.23
+
+# Model Serving API
+fastapi==0.165.2
+pydantic==2.14.4
+uvicorn==0.58.0
+
+# Testing
+pytest==9.2.0
+httpx==0.29.0

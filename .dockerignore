@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
+reports/*.html
+reports/*.json
+data/*.csv

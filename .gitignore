@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
+data/*.csv
+reports/*.html
+reports/*.json
+.prefect/
+*.log
+.DS_Store

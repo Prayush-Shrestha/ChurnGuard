@@ -1,0 +1,61 @@
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: churnguard-mlflow
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:////app/mlflow_data/mlflow.db
+      --default-artifact-root /app/mlartifacts
+      --host 0.0.0.0
+      --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow_data:/app/mlflow_data
+      - ./mlartifacts:/app/mlartifacts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: churnguard-api
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      CHURNGUARD_DATA_DIR: /app/data
+      CHURNGUARD_REPORTS_DIR: /app/reports
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./mlartifacts:/app/mlartifacts
+    command: uvicorn src.api:app --host 0.0.0.0 --port 8000
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: churnguard-pipeline
+    profiles: ["pipeline"]
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      CHURNGUARD_DATA_DIR: /app/data
+      CHURNGUARD_REPORTS_DIR: /app/reports
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./mlartifacts:/app/mlartifacts
+    command: python -m src.pipeline --generate-missing --simulate-drift
