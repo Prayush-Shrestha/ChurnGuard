@@ -3,16 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Keep Prefect's local ephemeral SQLite state inside the project directory
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_PREFECT_HOME = _PROJECT_ROOT / ".prefect"
+_PREFECT_HOME.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("PREFECT_HOME", str(_PREFECT_HOME))
+os.environ.setdefault("PREFECT_SERVER_ANALYTICS_ENABLED", "false")
+
 import pandas as pd
 from prefect import flow, get_run_logger, task
 from sklearn.model_selection import train_test_split
-
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import (
     DRIFT_METRICS_JSON_PATH,

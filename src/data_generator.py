@@ -14,6 +14,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import (
+    ALL_COLUMNS,
     INCOMING_DATA_PATH,
     REFERENCE_DATA_PATH,
     VALID_CONTRACT_TYPES,
@@ -105,11 +106,11 @@ def generate_churn_data(
             "tenure": tenure.astype(int),
             "monthly_charges": monthly_charges.astype(float),
             "support_tickets": support_tickets.astype(int),
-            "contract_type": contract_type.astype(str),
             "usage_hours": usage_hours.astype(float),
+            "contract_type": contract_type.astype(str),
             "churn": churn.astype(int),
         }
-    )
+    )[ALL_COLUMNS]
 
     validate_dataframe(df, require_target=True)
     return df
